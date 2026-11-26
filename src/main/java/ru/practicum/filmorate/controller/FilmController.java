@@ -8,7 +8,9 @@ import ru.practicum.filmorate.exception.ValidationException;
 import ru.practicum.filmorate.model.Film;
 
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -26,7 +28,7 @@ public class FilmController {
 
     @PostMapping
     public Film create(@Valid @RequestBody Film film) {
-        validate(film);
+        validateReleaseDate(film);
         film.setId(nextId++);
         films.put(film.getId(), film);
         log.info("Добавлен фильм: {}", film);
@@ -38,24 +40,15 @@ public class FilmController {
         if (film.getId() == null || !films.containsKey(film.getId())) {
             throw new NotFoundException("Фильм с id=" + film.getId() + " не найден");
         }
-        validate(film);
+        validateReleaseDate(film);
         films.put(film.getId(), film);
         log.info("Обновлён фильм: {}", film);
         return film;
     }
 
-    private void validate(Film film) {
-        if (film.getName() == null || film.getName().isBlank()) {
-            throw new ValidationException("Название фильма не может быть пустым");
-        }
-        if (film.getDescription() != null && film.getDescription().length() > 200) {
-            throw new ValidationException("Описание не может быть длиннее 200 символов");
-        }
+    private void validateReleaseDate(Film film) {
         if (film.getReleaseDate() == null || film.getReleaseDate().isBefore(CINEMA_BIRTHDAY)) {
             throw new ValidationException("Дата релиза не может быть раньше 28.12.1895");
-        }
-        if (film.getDuration() == null || film.getDuration() <= 0) {
-            throw new ValidationException("Продолжительность должна быть положительной");
         }
     }
 }
